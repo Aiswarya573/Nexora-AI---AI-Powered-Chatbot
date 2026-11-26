@@ -100,7 +100,7 @@ python app.py
 
 Open the local application URL displayed in your terminal.
 
-Live Link : https://nexora-ai-ai-powered-chatbot.onrender.com
+Live Link : [https://nexora-ai-ai-powered-chatbot.onrender.com](https://colors-begins-avon-areas.trycloudflare.com)
 
 ## Future Enhancements
 
