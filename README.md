@@ -100,6 +100,8 @@ python app.py
 
 Open the local application URL displayed in your terminal.
 
+Live Link : https://nexora-ai-ai-powered-chatbot.onrender.com
+
 ## Future Enhancements
 
 - Improve response accuracy and retrieval performance.
