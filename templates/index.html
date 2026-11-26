@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f6fa">
+
+    <title>Nexora AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-top">
+            <h2 class="logo">Nexora <span>AI</span></h2>
+
+            <button class="new-chat-btn" onclick="newChat()">
+                <span>＋</span> New Chat
+            </button>
+
+            <h4 class="sidebar-heading">Recent Conversations</h4>
+            <div id="chat-history"></div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="footer-logo">N</div>
+            <div>
+                <strong>Nexora AI</strong>
+                <p>Your personal AI assistant</p>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- HEADER -->
+        <header class="header">
+
+            <div class="header-left">
+
+                <button
+                    id="sidebar-toggle"
+                    class="header-btn sidebar-toggle"
+                    onclick="toggleSidebar()"
+                    aria-label="Toggle sidebar">
+                    ☰
+                </button>
+
+                <div class="header-brand">
+                    <h3 class="header-title">Nexora AI</h3>
+                    <p class="header-subtitle">
+                        Your intelligent workspace
+                    </p>
+                </div>
+
+            </div>
+
+            <button
+                class="theme-btn"
+                id="theme-toggle"
+                onclick="toggleTheme()">
+                ☀️ Light Mode
+            </button>
+
+        </header>
+
+
+        <!-- CHAT AREA -->
+        <section class="chat-box" id="chat-box">
+
+            <div class="welcome">
+
+                <div class="welcome-icon">✦</div>
+
+                <h1>Hello! Welcome to Nexora AI.</h1>
+
+                <p>
+                    Your personal AI workspace for conversations,
+                    documents, datasets and data visualization.
+                </p>
+
+                <div class="welcome-features">
+                    <span>Chat</span>
+                    <span>PDF Analysis</span>
+                    <span>Data Insights</span>
+                    <span>AI Charts</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WORKSPACE TOOLS -->
+        <section class="workspace-tools">
+
+            <!-- UPLOAD TOOLBAR -->
+            <div class="document-area">
+
+                <div class="document-toolbar">
+
+                    <!-- PDF UPLOAD -->
+                    <input
+                        type="file"
+                        id="pdf-input"
+                        accept=".pdf,application/pdf"
+                        hidden>
+
+                    <button
+                        class="upload-btn"
+                        id="upload-btn"
+                        onclick="selectPdf()">
+                        <span>＋</span> Upload PDF
+                    </button>
+
+                    <span
+                        class="document-status"
+                        id="document-status">
+                        No document uploaded
+                    </span>
+
+                    <button
+                        class="remove-document-btn"
+                        id="remove-document-btn"
+                        onclick="removeDocument()">
+                        Remove PDF
+                    </button>
+
+
+                    <!-- DATASET UPLOAD -->
+                    <input
+                        type="file"
+                        id="dataset-input"
+                        accept=".csv,.xlsx,.xls"
+                        hidden>
+
+                    <button
+                        class="upload-btn"
+                        id="dataset-upload-btn"
+                        onclick="selectDataset()">
+                        <span>＋</span> Upload Dataset
+                    </button>
+
+                    <span
+                        class="document-status"
+                        id="dataset-status">
+                        No dataset uploaded
+                    </span>
+
+                    <button
+                        class="remove-document-btn"
+                        id="remove-dataset-btn"
+                        onclick="removeDataset()">
+                        Remove Dataset
+                    </button>
+
+                    <button
+                        class="insights-btn"
+                        id="ai-insights-btn"
+                        onclick="generateDatasetInsights()">
+                        ✦ AI Insights
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- AI CHART GENERATOR -->
+            <div class="ai-chart-section">
+
+                <div class="chart-heading">
+
+                    <div>
+                        <h3>AI Chart Generator</h3>
+                        <p>
+                            Describe the chart you want to create
+                        </p>
+                    </div>
+
+                    <span class="chart-icon">▥</span>
+
+                </div>
+
+                <div class="chart-input-row">
+
+                    <input
+                        type="text"
+                        id="chart-question"
+                        placeholder="Example: Show total sales by product">
+
+                    <button
+                        type="button"
+                        id="ai-chart-btn"
+                        onclick="generateChartFromQuestion()">
+                        Generate Chart
+                    </button>
+
+                </div>
+
+                <!-- AI CHART STATUS -->
+                <p id="ai-chart-status"></p>
+
+                <!-- AI GENERATED CHART -->
+                <div id="ai-chart-container"></div>
+
+                <!-- CHART RECOMMENDATIONS -->
+                <div class="recommendations-section">
+
+                    <h3>AI Chart Recommendations</h3>
+
+                    <div id="chart-recommendations">
+                        <p>Upload a dataset to get chart recommendations.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MESSAGE INPUT -->
+        <div class="input-container">
+
+            <div class="input-area">
+
+                <textarea
+                    id="message"
+                    rows="1"
+                    placeholder="Ask Nexora anything..."></textarea>
+
+                <!-- SPEECH RECOGNITION -->
+                <button
+                    id="mic-btn"
+                    class="header-btn"
+                    type="button"
+                    onclick="startListening()"
+                    title="Speak to Nexora">
+                    🎙️
+                </button>
+
+                <!-- STOP VOICE -->
+                <button
+                    id="stop-voice-btn"
+                    class="header-btn"
+                    type="button"
+                    onclick="stopSpeaking()"
+                    title="Stop voice">
+                    🔇
+                </button>
+
+                <!-- SEND -->
+                <button
+                    id="send-btn"
+                    class="send-btn"
+                    onclick="sendMessage()">
+                    Send
+                </button>
+
+                <!-- STOP GENERATION -->
+                <button
+                    id="stop-btn"
+                    class="stop-btn"
+                    onclick="stopGeneration()">
+                    Stop
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+        <p class="footer">
+            Nexora AI can make mistakes. Verify important information.
+        </p>
+
+    </main>
+
+</div>
+
+
+<!-- PLOTLY -->
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<!-- APPLICATION JAVASCRIPT -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f6fa">
+
+    <title>Nexora AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-top">
+            <h2 class="logo">Nexora <span>AI</span></h2>
+
+            <button class="new-chat-btn" onclick="newChat()">
+                <span>＋</span> New Chat
+            </button>
+
+            <h4 class="sidebar-heading">Recent Conversations</h4>
+            <div id="chat-history"></div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="footer-logo">N</div>
+            <div>
+                <strong>Nexora AI</strong>
+                <p>Your personal AI assistant</p>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- HEADER -->
+        <header class="header">
+
+            <div class="header-left">
+
+                <button
+                    id="sidebar-toggle"
+                    class="header-btn sidebar-toggle"
+                    onclick="toggleSidebar()"
+                    aria-label="Toggle sidebar">
+                    ☰
+                </button>
+
+                <div class="header-brand">
+                    <h3 class="header-title">Nexora AI</h3>
+                    <p class="header-subtitle">
+                        Your intelligent workspace
+                    </p>
+                </div>
+
+            </div>
+
+            <button
+                class="theme-btn"
+                id="theme-toggle"
+                onclick="toggleTheme()">
+                ☀️ Light Mode
+            </button>
+
+        </header>
+
+
+        <!-- CHAT AREA -->
+        <section class="chat-box" id="chat-box">
+
+            <div class="welcome">
+
+                <div class="welcome-icon">✦</div>
+
+                <h1>Hello! Welcome to Nexora AI.</h1>
+
+                <p>
+                    Your personal AI workspace for conversations,
+                    documents, datasets and data visualization.
+                </p>
+
+                <div class="welcome-features">
+                    <span>Chat</span>
+                    <span>PDF Analysis</span>
+                    <span>Data Insights</span>
+                    <span>AI Charts</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WORKSPACE TOOLS -->
+        <section class="workspace-tools">
+
+            <!-- UPLOAD TOOLBAR -->
+            <div class="document-area">
+
+                <div class="document-toolbar">
+
+                    <!-- PDF UPLOAD -->
+                    <input
+                        type="file"
+                        id="pdf-input"
+                        accept=".pdf,application/pdf"
+                        hidden>
+
+                    <button
+                        class="upload-btn"
+                        id="upload-btn"
+                        onclick="selectPdf()">
+                        <span>＋</span> Upload PDF
+                    </button>
+
+                    <span
+                        class="document-status"
+                        id="document-status">
+                        No document uploaded
+                    </span>
+
+                    <button
+                        class="remove-document-btn"
+                        id="remove-document-btn"
+                        onclick="removeDocument()">
+                        Remove PDF
+                    </button>
+
+
+                    <!-- DATASET UPLOAD -->
+                    <input
+                        type="file"
+                        id="dataset-input"
+                        accept=".csv,.xlsx,.xls"
+                        hidden>
+
+                    <button
+                        class="upload-btn"
+                        id="dataset-upload-btn"
+                        onclick="selectDataset()">
+                        <span>＋</span> Upload Dataset
+                    </button>
+
+                    <span
+                        class="document-status"
+                        id="dataset-status">
+                        No dataset uploaded
+                    </span>
+
+                    <button
+                        class="remove-document-btn"
+                        id="remove-dataset-btn"
+                        onclick="removeDataset()">
+                        Remove Dataset
+                    </button>
+
+                    <button
+                        class="insights-btn"
+                        id="ai-insights-btn"
+                        onclick="generateDatasetInsights()">
+                        ✦ AI Insights
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- AI CHART GENERATOR -->
+            <div class="ai-chart-section">
+
+                <div class="chart-heading">
+
+                    <div>
+                        <h3>AI Chart Generator</h3>
+                        <p>
+                            Describe the chart you want to create
+                        </p>
+                    </div>
+
+                    <span class="chart-icon">▥</span>
+
+                </div>
+
+                <div class="chart-input-row">
+
+                    <input
+                        type="text"
+                        id="chart-question"
+                        placeholder="Example: Show total sales by product">
+
+                    <button
+                        type="button"
+                        id="ai-chart-btn"
+                        onclick="generateChartFromQuestion()">
+                        Generate Chart
+                    </button>
+
+                </div>
+
+                <!-- AI CHART STATUS -->
+                <p id="ai-chart-status"></p>
+
+                <!-- AI GENERATED CHART -->
+                <div id="ai-chart-container"></div>
+
+                <!-- CHART RECOMMENDATIONS -->
+                <div class="recommendations-section">
+
+                    <h3>AI Chart Recommendations</h3>
+
+                    <div id="chart-recommendations">
+                        <p>Upload a dataset to get chart recommendations.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MESSAGE INPUT -->
+        <div class="input-container">
+
+            <div class="input-area">
+
+                <textarea
+                    id="message"
+                    rows="1"
+                    placeholder="Ask Nexora anything..."></textarea>
+
+                <!-- SPEECH RECOGNITION -->
+                <button
+                    id="mic-btn"
+                    class="header-btn"
+                    type="button"
+                    onclick="startListening()"
+                    title="Speak to Nexora">
+                    🎙️
+                </button>
+
+                <!-- STOP VOICE -->
+                <button
+                    id="stop-voice-btn"
+                    class="header-btn"
+                    type="button"
+                    onclick="stopSpeaking()"
+                    title="Stop voice">
+                    🔇
+                </button>
+
+                <!-- SEND -->
+                <button
+                    id="send-btn"
+                    class="send-btn"
+                    onclick="sendMessage()">
+                    Send
+                </button>
+
+                <!-- STOP GENERATION -->
+                <button
+                    id="stop-btn"
+                    class="stop-btn"
+                    onclick="stopGeneration()">
+                    Stop
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+        <p class="footer">
+            Nexora AI can make mistakes. Verify important information.
+        </p>
+
+    </main>
+
+</div>
+
+
+<!-- PLOTLY -->
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+<!-- APPLICATION JAVASCRIPT -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

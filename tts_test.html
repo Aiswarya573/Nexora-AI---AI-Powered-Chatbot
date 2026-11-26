@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Nexora AI - Text to Speech</title>
+
+    <style>
+        body {
+            background: #111827;
+            color: white;
+            font-family: Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #1f2937;
+            padding: 30px;
+            border-radius: 15px;
+
+            width: 90%;
+            max-width: 500px;
+
+            text-align: center;
+        }
+
+        h1 {
+            color: #60a5fa;
+        }
+
+        textarea {
+            width: 100%;
+            height: 130px;
+            box-sizing: border-box;
+
+            padding: 12px;
+            margin-top: 20px;
+
+            border-radius: 8px;
+            border: none;
+
+            font-size: 16px;
+        }
+
+        select, button {
+            padding: 12px;
+            margin: 8px 3px;
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #status {
+            color: #93c5fd;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Nexora AI</h1>
+
+    <h3>Text-to-Speech Assistant</h3>
+
+    <textarea id="textInput"
+        placeholder="Enter something for Nexora AI to speak..."></textarea>
+
+    <br>
+
+    <select id="voiceSelect">
+        <option value="">Loading voices...</option>
+    </select>
+
+    <br>
+
+    <label for="speed">Speaking Speed</label>
+
+    <input
+        type="range"
+        id="speed"
+        min="0.5"
+        max="2"
+        step="0.1"
+        value="1"
+    >
+
+    <p id="speedValue">Speed: 1x</p>
+
+    <button onclick="speakText()">
+        Speak
+    </button>
+
+    <button onclick="pauseSpeech()">
+        Pause
+    </button>
+
+    <button onclick="resumeSpeech()">
+        Resume
+    </button>
+
+    <button onclick="stopSpeech()">
+        Stop
+    </button>
+
+    <p id="status">Ready to speak.</p>
+
+</div>
+
+<script>
+
+    const textInput =
+        document.getElementById("textInput");
+
+    const voiceSelect =
+        document.getElementById("voiceSelect");
+
+    const speed =
+        document.getElementById("speed");
+
+    const statusText =
+        document.getElementById("status");
+
+    const speedValue =
+        document.getElementById("speedValue");
+
+    let voices = [];
+
+    // Load available voices
+
+    function loadVoices() {
+
+        voices = speechSynthesis.getVoices();
+
+        voiceSelect.innerHTML = "";
+
+        if (voices.length === 0) {
+
+            voiceSelect.innerHTML =
+                '<option value="">Default voice</option>';
+
+            return;
+
+        }
+
+        voices.forEach((voice, index) => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = index;
+
+            option.textContent =
+                voice.name + " (" + voice.lang + ")";
+
+            voiceSelect.appendChild(option);
+
+        });
+
+    }
+
+    loadVoices();
+
+    speechSynthesis.onvoiceschanged = loadVoices;
+
+
+    // Speak text
+
+    function speakText() {
+
+        const text = textInput.value.trim();
+
+        if (!text) {
+
+            statusText.textContent =
+                "Please enter some text.";
+
+            return;
+
+        }
+
+        speechSynthesis.cancel();
+
+        const utterance =
+            new SpeechSynthesisUtterance(text);
+
+        const selectedVoice =
+            voices[voiceSelect.value];
+
+        if (selectedVoice) {
+
+            utterance.voice = selectedVoice;
+
+        }
+
+        utterance.rate = Number(speed.value);
+
+        utterance.onstart = function() {
+
+            statusText.textContent = "Speaking...";
+
+        };
+
+        utterance.onend = function() {
+
+            statusText.textContent = "Finished speaking.";
+
+        };
+
+        utterance.onerror = function(event) {
+
+            statusText.textContent =
+                "Speech error: " + event.error;
+
+        };
+
+        speechSynthesis.speak(utterance);
+
+    }
+
+
+    // Pause
+
+    function pauseSpeech() {
+
+        speechSynthesis.pause();
+
+        statusText.textContent = "Speech paused.";
+
+    }
+
+
+    // Resume
+
+    function resumeSpeech() {
+
+        speechSynthesis.resume();
+
+        statusText.textContent = "Speech resumed.";
+
+    }
+
+
+    // Stop
+
+    function stopSpeech() {
+
+        speechSynthesis.cancel();
+
+        statusText.textContent = "Speech stopped.";
+
+    }
+
+
+    // Speed control
+
+    speed.addEventListener("input", function() {
+
+        speedValue.textContent =
+            "Speed: " + speed.value + "x";
+
+    });
+
+</script>
+
+</body>
+</html>

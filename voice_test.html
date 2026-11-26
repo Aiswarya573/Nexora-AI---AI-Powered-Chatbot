@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Nexora AI - Voice Input</title>
+
+    <style>
+        body {
+            background: #111827;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #1f2937;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #60a5fa;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            box-sizing: border-box;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            margin: 20px 0;
+            font-size: 16px;
+        }
+
+        button, select {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #status {
+            color: #93c5fd;
+            margin-top: 15px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Nexora AI</h1>
+
+    <h3>Voice Input Assistant</h3>
+
+    <select id="language">
+        <option value="en-IN">English (India)</option>
+        <option value="ta-IN">Tamil</option>
+        <option value="en-US">English (US)</option>
+    </select>
+
+    <br>
+
+    <button id="startBtn">
+        🎤 Start Speaking
+    </button>
+
+    <button id="stopBtn" disabled>
+        Stop
+    </button>
+
+    <textarea
+        id="output"
+        placeholder="Your speech will appear here..."
+    ></textarea>
+
+    <p id="status">Ready to listen.</p>
+
+</div>
+
+<script>
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const output = document.getElementById("output");
+    const statusText = document.getElementById("status");
+    const language = document.getElementById("language");
+
+    let recognition = null;
+
+    if (!SpeechRecognition) {
+
+        statusText.textContent =
+            "Speech recognition is not supported in this browser.";
+
+        startBtn.disabled = true;
+
+    } else {
+
+        recognition = new SpeechRecognition();
+
+        recognition.continuous = true;
+
+        recognition.interimResults = true;
+
+        recognition.onstart = function () {
+
+            statusText.textContent = "Listening... Speak now!";
+
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+
+        };
+
+        recognition.onresult = function (event) {
+
+            let transcript = "";
+
+            for (
+                let i = 0;
+                i < event.results.length;
+                i++
+            ) {
+
+                transcript +=
+                    event.results[i][0].transcript + " ";
+
+            }
+
+            output.value = transcript.trim();
+
+        };
+
+        recognition.onerror = function (event) {
+
+            statusText.textContent =
+                "Speech error: " + event.error;
+
+        };
+
+        recognition.onend = function () {
+
+            statusText.textContent = "Recognition stopped.";
+
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+
+        };
+
+        startBtn.onclick = function () {
+
+            recognition.lang = language.value;
+
+            try {
+
+                recognition.start();
+
+            } catch (error) {
+
+                statusText.textContent =
+                    "Unable to start. Please try again.";
+
+            }
+
+        };
+
+        stopBtn.onclick = function () {
+
+            recognition.stop();
+
+        };
+
+    }
+
+</script>
+
+</body>
+</html>
